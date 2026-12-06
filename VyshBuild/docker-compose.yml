@@ -1,0 +1,38 @@
+services:
+  store:
+    build:
+      context: .
+      dockerfile: Store/Dockerfile
+    environment:
+      DataPath: /data
+    volumes:
+      - store-data:/data
+
+  build:
+    build:
+      context: .
+      dockerfile: Build/Dockerfile
+    environment:
+      DataPath: /data
+      StoreUrl: http://store:8080
+    volumes:
+      - build-data:/data
+    depends_on:
+      - store
+
+  gateway:
+    build:
+      context: .
+      dockerfile: Gateway/Dockerfile
+    environment:
+      StoreUrl: http://store:8080
+      BuildUrl: http://build:8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - store
+      - build
+
+volumes:
+  store-data:
+  build-data:
